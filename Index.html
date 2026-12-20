@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For You, Always ♾️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff5f7;--card:#ffffff;--text:#4a2331;--accent:#e63e6d;--soft:#f9c6d3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a0f14;--card:#2a1820;--text:#fbe4ea;--accent:#ff6b92;--soft:#5a2a3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a0f14;--card:#2a1820;--text:#fbe4ea;--accent:#ff6b92;--soft:#5a2a3a;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;display:flex;justify-content:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;z-index:1;max-width:480px;width:100%;padding:28px 20px 48px;text-align:center}
+.inf{font-size:84px;line-height:1;color:var(--accent);text-shadow:0 0 24px var(--accent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.8}}
+h1{font-size:28px;margin:8px 0 18px}
+.card{background:var(--card);border:1px solid var(--soft);border-radius:20px;padding:22px 18px;box-shadow:0 8px 30px rgba(230,62,109,.15);text-align:left;min-height:150px;font-size:18px;line-height:1.6;white-space:pre-wrap}
+button{margin-top:22px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:17px;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(230,62,109,.35)}
+button:active{transform:scale(.96)}
+#reason{margin-top:22px;font-size:19px;min-height:60px;font-style:italic;color:var(--accent)}
+.count{font-size:13px;opacity:.7;margin-top:6px}
+#final{display:none;margin-top:24px;font-size:20px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+  <div class="inf">♾️</div>
+  <h1 id="title"></h1>
+  <div class="card" id="msg"></div>
+  <button id="btn">Tap to see why I love you 💗</button>
+  <div class="count" id="count"></div>
+  <div id="reason"></div>
+  <div id="final"></div>
+</main>
+<script>
+// ✏️ EDIT THESE
+var CONFIG = {
+  name: "My Love",
+  from: "Your Sarthak",
+  message: "Hey {name},\n\nYou sounded a little off yesterday, and I noticed. I'm not going anywhere. If you want to talk, I'm all ears. If you want a distraction, I'll find the dumbest thing on the internet for you.\n\nI love you. Not just today, but in a way that doesn't have an end. Infinity, and then some.",
+  reasons: [
+    "The way you laugh makes my whole day better.",
+    "You care about people so deeply.",
+    "You make ordinary moments feel special.",
+    "You're strong, even on the days you don't feel it.",
+    "I feel at home when I'm with you.",
+    "You are simply you, and that's my favorite thing."
+  ],
+  ending: "Whatever tomorrow looks like, I'm with you. Always. ♾️"
+};
+
+var name = CONFIG.name;
+document.getElementById('title').textContent = 'For ' + name + ' 💌';
+var full = CONFIG.message.replace('{name}', name);
+var msg = document.getElementById('msg'), i = 0;
+(function type(){
+  if (i <= full.length) { msg.textContent = full.slice(0, i++); setTimeout(type, 38); }
+})();
+
+var n = 0, btn = document.getElementById('btn');
+var reason = document.getElementById('reason'), count = document.getElementById('count');
+btn.addEventListener('click', function(){
+  if (n < CONFIG.reasons.length) {
+    reason.textContent = CONFIG.reasons[n];
+    n++;
+    count.textContent = 'Reason ' + n + ' of ∞ (here are ' + CONFIG.reasons.length + ' for now)';
+    burst();
+    if (n === CONFIG.reasons.length) btn.textContent = 'One last thing 💛';
+  } else {
+    btn.style.display = 'none';
+    reason.textContent = '';
+    count.textContent = '';
+    var f = document.getElementById('final');
+    f.style.display = 'block';
+    f.innerHTML = '';
+    var p = document.createElement('div'); p.textContent = CONFIG.ending;
+    var s = document.createElement('div'); s.style.marginTop = '14px'; s.textContent = '— ' + CONFIG.from;
+    f.appendChild(p); f.appendChild(s);
+    for (var k = 0; k < 4; k++) setTimeout(burst, k * 250);
+  }
+});
+
+var cv = document.getElementById('c'), ctx = cv.getContext('2d'), hearts = [];
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+function spawn(x, y, up){
+  hearts.push({x:x, y:y, s:10+Math.random()*18, vy:-(0.6+Math.random()*1.4)*(up?2:1), vx:(Math.random()-.5)*(up?3:.6), a:1});
+}
+function burst(){ for (var k = 0; k < 24; k++) spawn(innerWidth/2, innerHeight*0.6, true); }
+setInterval(function(){ spawn(Math.random()*innerWidth, innerHeight+20, false); }, 350);
+function draw(){
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  hearts = hearts.filter(function(h){ return h.a > 0 && h.y > -40; });
+  hearts.forEach(function(h){
+    h.x += h.vx; h.y += h.vy; h.a -= 0.003;
+    ctx.globalAlpha = Math.max(h.a, 0);
+    ctx.font = h.s + 'px serif';
+    ctx.fillText('❤️', h.x, h.y);
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
